@@ -1,5 +1,11 @@
 # AURORA — pinball entry 25
 
+[![make.fun · best-pinball-game-20261208-1600](https://make.fun/badge/best-pinball-game-20261208-1600.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
+[![rank](https://make.fun/badge/best-pinball-game-20261208-1600/Abkhas/pinball-entry-v25/rank.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
+[![reward](https://make.fun/badge/best-pinball-game-20261208-1600/Abkhas/pinball-entry-v25/reward.svg)](https://make.fun/bounty/best-pinball-game-20261208-1600?utm_source=github&utm_medium=readme&utm_campaign=best-pinball-game-20261208-1600)
+
+Entered as this repository at the [make.fun bounty page](https://make.fun/bounty/best-pinball-game-20261208-1600).
+
 A three-ball pinball table that lives in a single `<canvas>`, drawn procedurally and stepped at
 a fixed 60 Hz, and shipped as plain static files: `game/index.html` plus ES modules, no library,
 no build step, no network request. Three balls under a moving sky: keep the silver alive, feed
