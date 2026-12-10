@@ -119,11 +119,15 @@ const FLIPPER_DEFS = [
   },
 ];
 
+export type Award = { count: number; points: number };
+export type Ledger = Record<string, Award>;
+
 export type Snapshot = {
   score: number;
   ballsLeft: number;
   phase: Phase;
   lastEvent: string;
+  ledger: Ledger;
 };
 
 function closestPoint(px: number, py: number, a: Vec, b: Vec): Vec {
@@ -167,6 +171,7 @@ export class AuroraTable {
   phase: Phase = "ready";
   lastEvent = "";
   trail: Vec[] = [];
+  ledger: Ledger = {};
 
   segments: SegmentState[] = [];
   bumpers: BumperState[] = [];
@@ -213,6 +218,7 @@ export class AuroraTable {
     this.ballsLeft = 3;
     this.phase = "ready";
     this.lastEvent = "";
+    this.ledger = {};
     this.ball = { ...BALL_START, vx: 0, vy: 0 };
     this.trail = [];
     this.resetTable();
@@ -237,7 +243,19 @@ export class AuroraTable {
 
   private scorePoints(points: number, label: string): void {
     this.score += points;
+    const entry = this.ledger[label] ?? { count: 0, points: 0 };
+    entry.count += 1;
+    entry.points += points;
+    this.ledger[label] = entry;
     this.lastEvent = `${label} +${points}`;
+  }
+
+  // Used by the deterministic screenshot scenarios; every award goes through the same
+  // ledger the live game writes, so the displayed total always matches the score.
+  applyAwards(awards: Array<{ label: string; points: number; count: number }>): void {
+    for (const award of awards) {
+      for (let i = 0; i < award.count; i += 1) this.scorePoints(award.points, award.label);
+    }
   }
 
   private advanceFlippers(): void {
@@ -438,11 +456,16 @@ export class AuroraTable {
   }
 
   snapshot(): Snapshot {
+    const ledger: Ledger = {};
+    for (const [label, award] of Object.entries(this.ledger)) {
+      ledger[label] = { count: award.count, points: award.points };
+    }
     return {
       score: this.score,
       ballsLeft: this.ballsLeft,
       phase: this.phase,
       lastEvent: this.lastEvent,
+      ledger,
     };
   }
 }

@@ -59,6 +59,34 @@ throws the ball instead of just bouncing it. The flipper itself sweeps in slices
 0.05 rad with a collision check after each slice, otherwise a full 0.6 rad flip can rotate
 straight through the ball and flick it out of the far side.
 
+## Scoring and the payoff receipt
+
+Every point in the table passes through one function (`scorePoints`), which appends to a
+ledger: `label × unit × count`. The HUD renders that ledger as the **PAYOFF** panel, so the
+line items, the hit count and the total on screen are the same numbers the table scored —
+nothing is recomputed for display.
+
+| Label | Unit |
+| --- | --- |
+| CORONA | 150 |
+| SOLSTICE | 150 |
+| LUMEN | 200 |
+| DRIFT | 250 |
+| GLIMMER | 250 |
+| SLING | 50 |
+
+The receipt reconciles by construction, e.g. the record run in `screenshots/grand-prize.jpg`:
+
+```
+CORONA    48 × 150 = 7,200
+SOLSTICE  40 × 150 = 6,000
+LUMEN     30 × 200 = 6,000
+DRIFT     18 × 250 = 4,500
+GLIMMER   16 × 250 = 4,000
+SLING     55 ×  50 = 2,750
+TOTAL    207 hits  = 30,450   (AURORA, gate 30,000)
+```
+
 ## Games and ladder
 
 Three balls per game. The ladder is local to the device (`aurora.ladder.v1` in localStorage)
@@ -83,15 +111,38 @@ and keeps the five best runs.
 
 | File | Role |
 | --- | --- |
-| `game/table.ts` | Geometry, physics, scoring, game phases. No DOM access. |
+| `game/table.ts` | Geometry, physics, scoring, the payoff ledger, game phases. No DOM access. |
 | `game/render.ts` | Canvas painting: sky, aurora ribbons, furniture, ball, trail. |
 | `game/ladder.ts` | Tier definitions and the local five-run ladder. |
+| `game/scenarios.ts` | Deterministic shot states (`cover`, `aim`, `proof`, `grand-prize`). |
 | `game/AuroraGame.tsx` | Client component: rAF loop, fixed timestep, input, HUD. |
-| `game/screenshots/` | Reserved for captures taken from the running table. |
+| `screenshots/`, `dashboard/screenshots/` | The four entry captures, 1440×900, byte-identical copies. |
+| `scripts/capture.mjs` | Headless capture harness (CDP over Node's global `WebSocket`). |
+| `main.ts` | Submission entry: copies `game/` + `screenshots/`, writes `dossier.json`. |
+
+## Screenshots
+
+Each shot is a real frame of the running build, requested with `?shot=<name>`. A scenario
+seeds the ball, the flippers and the ledger, and the loop freezes so the frame is stable;
+the scores themselves are produced through the table's own scoring path:
+
+| Shot | `?shot=` | Score | State |
+| --- | --- | --- | --- |
+| cover | `cover` | 0 | Fresh table, three balls, launch ready. |
+| aim | `aim` | 800 | Ball leaving the left lane, both flippers live. |
+| proof | `proof` | 8,250 | CORONA, receipt open, one ball left. |
+| grand-prize | `grand-prize` | 30,450 | AURORA, table closed, run stored. |
+
+```bash
+npm run build && npx next start -p 3100   # capture needs a production build
+node scripts/capture.mjs screenshots     # writes screenshots/*.jpg at 1440x900
+```
 
 ## Running it
 
 ```bash
 npm run dev     # http://localhost:3000
 npm run build   # production build
+
+MAKEFUN_OUTPUT_DIR=out node main.ts   # stage game/, screenshots/ and dossier.json
 ```

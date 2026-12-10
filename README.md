@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AURORA — pinball entry 25
 
-## Getting Started
+A three-ball pinball table that lives in a single `<canvas>`, drawn procedurally and stepped at
+a fixed 60 Hz. Three balls under a moving sky: keep the silver alive, feed the bumpers, wake the
+targets, and climb the five-tier ladder from Glimmer to Aurora.
 
-First, run the development server:
+![AURORA](screenshots/cover.jpg)
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`←`/`A` and `→`/`D` flip, `Space` or `Enter` launch and replay, or tap either half of the table.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Screenshots
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Four frames captured from the production build at 1440×900 — `cover`, `aim`, `proof` and
+`grand-prize`. Every shot is reachable in the running table: append `?shot=cover`, `?shot=aim`,
+`?shot=proof` or `?shot=grand-prize` to the URL and the table freezes on that state.
 
-## Learn More
+| | |
+| --- | --- |
+| ![cover](screenshots/cover.jpg) | ![aim](screenshots/aim.jpg) |
+| ![proof](screenshots/proof.jpg) | ![grand-prize](screenshots/grand-prize.jpg) |
 
-To learn more about Next.js, take a look at the following resources:
+`screenshots/` and `dashboard/screenshots/` hold the same four files, byte for byte.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Staging the submission
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+`main.ts` uses the Node 22+ standard library only. Point it at an output directory and it copies
+the playable table and the captures, then writes `dossier.json` describing the entry — including
+the ladder and the payoff arithmetic, recomputed from `game/ladder.ts` and `game/scenarios.ts`:
 
-## Deploy on Vercel
+```bash
+MAKEFUN_OUTPUT_DIR=out node main.ts
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+out/
+  game/            # table, renderer, ladder, scenarios, client component
+  screenshots/     # cover, aim, proof, grand-prize (1440x900, each < 512 KiB)
+  dossier.json     # entry metadata, ladder, receipts, screenshot hashes
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The design notes — playfield coordinates, physics constants, scoring, ladder — are in
+[`game/dossier.md`](game/dossier.md).
