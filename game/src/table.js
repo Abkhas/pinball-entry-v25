@@ -1,45 +1,7 @@
 // AURORA table — pure, DOM-free pinball physics.
 // All motion is per fixed step (60 Hz). Distances are table units: 400 x 660.
 
-export const TABLE = { width: 400, height: 660 } as const;
-
-export type Vec = { x: number; y: number };
-export type Phase = "ready" | "playing" | "over";
-
-export type BallState = { x: number; y: number; vx: number; vy: number };
-
-export type BumperState = {
-  x: number;
-  y: number;
-  r: number;
-  label: string;
-  points: number;
-  flash: number;
-};
-
-export type TargetState = BumperState & { cooldown: number };
-
-export type SegmentState = {
-  a: Vec;
-  b: Vec;
-  restitution: number;
-  sling: boolean;
-  oneWayDown: boolean;
-  flash: number;
-};
-
-export type FlipperState = {
-  pivot: Vec;
-  length: number;
-  rest: number;
-  up: number;
-  angle: number;
-  omega: number;
-  side: "left" | "right";
-  pressed: boolean;
-};
-
-export type FlipperInput = { left: boolean; right: boolean };
+export const TABLE = { width: 400, height: 660 };
 
 export const PHYSICS = {
   gravity: 0.34,
@@ -53,20 +15,12 @@ export const PHYSICS = {
   slingKick: 2.6,
   launchSpeed: 19,
   drainY: 648,
-} as const;
-
-export const BALL_START: Vec = { x: 375, y: 585 };
-export const TRAIL_LENGTH = 16;
-
-type SegmentDef = {
-  a: Vec;
-  b: Vec;
-  restitution?: number;
-  sling?: boolean;
-  oneWayDown?: boolean;
 };
 
-const SEGMENT_DEFS: SegmentDef[] = [
+export const BALL_START = { x: 375, y: 585 };
+export const TRAIL_LENGTH = 16;
+
+const SEGMENT_DEFS = [
   // Shooter lane, right column.
   { a: { x: 389, y: 120 }, b: { x: 389, y: 600 } },
   { a: { x: 362, y: 182 }, b: { x: 362, y: 600 } },
@@ -87,31 +41,41 @@ const SEGMENT_DEFS: SegmentDef[] = [
   { a: { x: 362, y: 540 }, b: { x: 290, y: 596 } },
 
   // Slingshots.
-  { a: { x: 86, y: 462 }, b: { x: 128, y: 520 }, sling: true, restitution: 1.16 },
-  { a: { x: 286, y: 462 }, b: { x: 244, y: 520 }, sling: true, restitution: 1.16 },
+  {
+    a: { x: 86, y: 462 },
+    b: { x: 128, y: 520 },
+    sling: true,
+    restitution: 1.16,
+  },
+  {
+    a: { x: 286, y: 462 },
+    b: { x: 244, y: 520 },
+    sling: true,
+    restitution: 1.16,
+  },
 ];
 
-const BUMPER_DEFS: Omit<BumperState, "flash">[] = [
+const BUMPER_DEFS = [
   { x: 140, y: 238, r: 26, label: "CORONA", points: 150 },
   { x: 260, y: 238, r: 26, label: "SOLSTICE", points: 150 },
   { x: 200, y: 166, r: 22, label: "LUMEN", points: 200 },
 ];
 
-const TARGET_DEFS: Omit<TargetState, "flash" | "cooldown">[] = [
+const TARGET_DEFS = [
   { x: 74, y: 330, r: 13, label: "DRIFT", points: 250 },
   { x: 326, y: 330, r: 13, label: "GLIMMER", points: 250 },
 ];
 
 const FLIPPER_DEFS = [
   {
-    side: "left" as const,
+    side: "left",
     pivot: { x: 118, y: 604 },
     length: 56,
     rest: 0.42,
     up: -0.5,
   },
   {
-    side: "right" as const,
+    side: "right",
     pivot: { x: 282, y: 604 },
     length: 56,
     rest: 0.42,
@@ -119,18 +83,7 @@ const FLIPPER_DEFS = [
   },
 ];
 
-export type Award = { count: number; points: number };
-export type Ledger = Record<string, Award>;
-
-export type Snapshot = {
-  score: number;
-  ballsLeft: number;
-  phase: Phase;
-  lastEvent: string;
-  ledger: Ledger;
-};
-
-function closestPoint(px: number, py: number, a: Vec, b: Vec): Vec {
+function closestPoint(px, py, a, b) {
   const abx = b.x - a.x;
   const aby = b.y - a.y;
   const len2 = abx * abx + aby * aby;
@@ -140,7 +93,7 @@ function closestPoint(px: number, py: number, a: Vec, b: Vec): Vec {
   return { x: a.x + abx * t, y: a.y + aby * t };
 }
 
-function flipperTip(f: FlipperState): Vec {
+function flipperTip(f) {
   const sign = f.side === "left" ? 1 : -1;
   return {
     x: f.pivot.x + sign * f.length * Math.cos(f.angle),
@@ -148,14 +101,14 @@ function flipperTip(f: FlipperState): Vec {
   };
 }
 
-function segmentSurfaceVelocity(f: FlipperState, contact: Vec, omega: number): Vec {
+function segmentSurfaceVelocity(f, contact, omega) {
   const rx = contact.x - f.pivot.x;
   const ry = contact.y - f.pivot.y;
   if (f.side === "left") return { x: -omega * ry, y: omega * rx };
   return { x: omega * ry, y: -omega * rx };
 }
 
-function clampSpeed(ball: BallState): void {
+function clampSpeed(ball) {
   const speed = Math.hypot(ball.vx, ball.vy);
   if (speed > PHYSICS.maxSpeed) {
     const k = PHYSICS.maxSpeed / speed;
@@ -165,18 +118,18 @@ function clampSpeed(ball: BallState): void {
 }
 
 export class AuroraTable {
-  ball: BallState = { ...BALL_START, vx: 0, vy: 0 };
+  ball = { ...BALL_START, vx: 0, vy: 0 };
   score = 0;
   ballsLeft = 3;
-  phase: Phase = "ready";
+  phase = "ready";
   lastEvent = "";
-  trail: Vec[] = [];
-  ledger: Ledger = {};
+  trail = [];
+  ledger = {};
 
-  segments: SegmentState[] = [];
-  bumpers: BumperState[] = [];
-  targets: TargetState[] = [];
-  flippers: { left: FlipperState; right: FlipperState };
+  segments = [];
+  bumpers = [];
+  targets = [];
+  flippers;
 
   constructor() {
     this.segments = SEGMENT_DEFS.map((def) => ({
@@ -195,7 +148,7 @@ export class AuroraTable {
     };
   }
 
-  private makeFlipper(def: (typeof FLIPPER_DEFS)[number]): FlipperState {
+  makeFlipper(def) {
     return {
       pivot: { ...def.pivot },
       length: def.length,
@@ -208,12 +161,16 @@ export class AuroraTable {
     };
   }
 
-  private resetTable(): void {
+  resetTable() {
     this.bumpers = BUMPER_DEFS.map((def) => ({ ...def, flash: 0 }));
-    this.targets = TARGET_DEFS.map((def) => ({ ...def, flash: 0, cooldown: 0 }));
+    this.targets = TARGET_DEFS.map((def) => ({
+      ...def,
+      flash: 0,
+      cooldown: 0,
+    }));
   }
 
-  resetGame(): void {
+  resetGame() {
     this.score = 0;
     this.ballsLeft = 3;
     this.phase = "ready";
@@ -227,12 +184,12 @@ export class AuroraTable {
     });
   }
 
-  setFlippers(input: FlipperInput): void {
+  setFlippers(input) {
     this.flippers.left.pressed = input.left;
     this.flippers.right.pressed = input.right;
   }
 
-  launch(): boolean {
+  launch() {
     if (this.phase !== "ready") return false;
     this.ball = { ...BALL_START, vx: 0, vy: -PHYSICS.launchSpeed };
     this.phase = "playing";
@@ -241,7 +198,7 @@ export class AuroraTable {
     return true;
   }
 
-  private scorePoints(points: number, label: string): void {
+  scorePoints(points, label) {
     this.score += points;
     const entry = this.ledger[label] ?? { count: 0, points: 0 };
     entry.count += 1;
@@ -252,13 +209,14 @@ export class AuroraTable {
 
   // Used by the deterministic screenshot scenarios; every award goes through the same
   // ledger the live game writes, so the displayed total always matches the score.
-  applyAwards(awards: Array<{ label: string; points: number; count: number }>): void {
+  applyAwards(awards) {
     for (const award of awards) {
-      for (let i = 0; i < award.count; i += 1) this.scorePoints(award.points, award.label);
+      for (let i = 0; i < award.count; i += 1)
+        this.scorePoints(award.points, award.label);
     }
   }
 
-  private advanceFlippers(): void {
+  advanceFlippers() {
     for (const f of [this.flippers.left, this.flippers.right]) {
       const target = f.pressed ? f.up : f.rest;
       const delta = target - f.angle;
@@ -278,7 +236,7 @@ export class AuroraTable {
     }
   }
 
-  private decay(): void {
+  decay() {
     this.bumpers.forEach((b) => {
       b.flash = Math.max(0, b.flash - 0.06);
     });
@@ -291,7 +249,7 @@ export class AuroraTable {
     });
   }
 
-  private collideSegment(seg: SegmentState, radius: number): void {
+  collideSegment(seg, radius) {
     const b = this.ball;
     const cp = closestPoint(b.x, b.y, seg.a, seg.b);
     let dx = b.x - cp.x;
@@ -324,7 +282,7 @@ export class AuroraTable {
     }
   }
 
-  private collideCircle(cx: number, cy: number, cr: number, restitution: number, kick: number): boolean {
+  collideCircle(cx, cy, cr, restitution, kick) {
     const b = this.ball;
     const dx = b.x - cx;
     const dy = b.y - cy;
@@ -347,7 +305,7 @@ export class AuroraTable {
     return true;
   }
 
-  private collideFlipper(f: FlipperState, omega: number): void {
+  collideFlipper(f, omega) {
     const b = this.ball;
     const tip = flipperTip(f);
     const cp = closestPoint(b.x, b.y, f.pivot, tip);
@@ -380,13 +338,21 @@ export class AuroraTable {
     }
   }
 
-  private collide(radius: number): void {
+  collide(radius) {
     for (const seg of this.segments) this.collideSegment(seg, radius);
     this.collideFlipper(this.flippers.left, this.flippers.left.omega);
     this.collideFlipper(this.flippers.right, this.flippers.right.omega);
 
     for (const bumper of this.bumpers) {
-      if (this.collideCircle(bumper.x, bumper.y, bumper.r, 1.02, PHYSICS.bumperKick)) {
+      if (
+        this.collideCircle(
+          bumper.x,
+          bumper.y,
+          bumper.r,
+          1.02,
+          PHYSICS.bumperKick,
+        )
+      ) {
         bumper.flash = 1;
         this.scorePoints(bumper.points, bumper.label);
       }
@@ -403,7 +369,7 @@ export class AuroraTable {
     }
   }
 
-  private drainBall(): void {
+  drainBall() {
     this.ballsLeft -= 1;
     this.trail = [];
     if (this.ballsLeft > 0) {
@@ -418,7 +384,7 @@ export class AuroraTable {
     }
   }
 
-  step(): void {
+  step() {
     this.advanceFlippers();
 
     if (this.phase !== "playing") {
@@ -455,8 +421,8 @@ export class AuroraTable {
     this.decay();
   }
 
-  snapshot(): Snapshot {
-    const ledger: Ledger = {};
+  snapshot() {
+    const ledger = {};
     for (const [label, award] of Object.entries(this.ledger)) {
       ledger[label] = { count: award.count, points: award.points };
     }

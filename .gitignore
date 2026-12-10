@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# the competition kit, downloaded beside the entry and never part of it
+/kit.tar.gz
+
 # debug
 npm-debug.log*
 yarn-debug.log*

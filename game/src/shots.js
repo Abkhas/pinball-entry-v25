@@ -2,32 +2,30 @@
 // A scenario never invents a score: every point is awarded through the table's own
 // scoring path, so the payoff receipt and the score agree by construction.
 
-import { AuroraTable, type Vec } from "./table";
+import { AuroraTable } from "./table.js";
 
-export type Shot = "cover" | "aim" | "proof" | "grand-prize";
+export const SHOTS = ["cover", "aim", "proof", "grand-prize"];
 
-export const SHOTS: Shot[] = ["cover", "aim", "proof", "grand-prize"];
-
-export const SHOT_LABELS: Record<Shot, string> = {
+export const SHOT_LABELS = {
   cover: "Fresh table, three balls, waiting for the launch.",
   aim: "Ball in the top lane, left flipper cocked.",
   proof: "CORONA run with the payoff receipt open.",
   "grand-prize": "AURORA reached — top of the ladder.",
 };
 
-export function isShot(value: string | null): value is Shot {
-  return value !== null && (SHOTS as string[]).includes(value);
+export function isShot(value) {
+  return value !== null && SHOTS.includes(value);
 }
 
-function trailTo(x: number, y: number, dx: number, dy: number, count: number): Vec[] {
-  const trail: Vec[] = [];
+function trailTo(x, y, dx, dy, count) {
+  const trail = [];
   for (let i = count; i > 0; i -= 1) {
     trail.push({ x: x - dx * i, y: y - dy * i });
   }
   return trail;
 }
 
-export function applyShot(table: AuroraTable, shot: Shot): void {
+export function applyShot(table, shot) {
   table.resetGame();
 
   switch (shot) {

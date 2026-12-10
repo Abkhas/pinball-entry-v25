@@ -1,21 +1,13 @@
 // Canvas renderer for the AURORA table. Draws in table units (400 x 660).
 
-import {
-  BALL_START,
-  PHYSICS,
-  TABLE,
-  type AuroraTable,
-  type FlipperState,
-} from "./table";
+import { BALL_START, PHYSICS, TABLE } from "./table.js";
 
 const SKY_TOP = "#060a18";
 const SKY_MID = "#0a1029";
 const SKY_BOTTOM = "#04060d";
 
-type Star = { x: number; y: number; r: number; a: number };
-
-function makeStars(count: number): Star[] {
-  const stars: Star[] = [];
+function makeStars(count) {
+  const stars = [];
   let seed = 20261210;
   const rand = () => {
     seed = (seed * 1103515245 + 12345) & 0x7fffffff;
@@ -40,7 +32,7 @@ const RIBBONS = [
   { color: "34, 211, 238", base: 288, amp: 26, speed: 0.00017 },
 ];
 
-function ribbonY(x: number, base: number, amp: number, t: number, phase: number): number {
+function ribbonY(x, base, amp, t, phase) {
   return (
     base +
     Math.sin((x / TABLE.width) * Math.PI * 2 + t * 0.0004 + phase) * amp +
@@ -48,7 +40,7 @@ function ribbonY(x: number, base: number, amp: number, t: number, phase: number)
   );
 }
 
-function drawSky(ctx: CanvasRenderingContext2D, t: number): void {
+function drawSky(ctx, t) {
   const sky = ctx.createLinearGradient(0, 0, 0, TABLE.height);
   sky.addColorStop(0, SKY_TOP);
   sky.addColorStop(0.5, SKY_MID);
@@ -70,7 +62,12 @@ function drawSky(ctx: CanvasRenderingContext2D, t: number): void {
   ctx.save();
   ctx.globalCompositeOperation = "lighter";
   RIBBONS.forEach((ribbon, index) => {
-    const gradient = ctx.createLinearGradient(0, ribbon.base - ribbon.amp, 0, ribbon.base + 210);
+    const gradient = ctx.createLinearGradient(
+      0,
+      ribbon.base - ribbon.amp,
+      0,
+      ribbon.base + 210,
+    );
     gradient.addColorStop(0, `rgba(${ribbon.color}, 0.28)`);
     gradient.addColorStop(0.45, `rgba(${ribbon.color}, 0.12)`);
     gradient.addColorStop(1, `rgba(${ribbon.color}, 0)`);
@@ -80,7 +77,13 @@ function drawSky(ctx: CanvasRenderingContext2D, t: number): void {
     for (let x = -20; x <= TABLE.width + 20; x += 8) {
       ctx.lineTo(
         x,
-        ribbonY(x, ribbon.base, ribbon.amp, t * ribbon.speed * 1000, index * 1.7),
+        ribbonY(
+          x,
+          ribbon.base,
+          ribbon.amp,
+          t * ribbon.speed * 1000,
+          index * 1.7,
+        ),
       );
     }
     ctx.lineTo(TABLE.width + 20, TABLE.height);
@@ -91,7 +94,7 @@ function drawSky(ctx: CanvasRenderingContext2D, t: number): void {
   ctx.restore();
 }
 
-function drawFlipper(ctx: CanvasRenderingContext2D, f: FlipperState): void {
+function drawFlipper(ctx, f) {
   const sign = f.side === "left" ? 1 : -1;
   const tipX = f.pivot.x + sign * f.length * Math.cos(f.angle);
   const tipY = f.pivot.y + f.length * Math.sin(f.angle);
@@ -119,7 +122,7 @@ function drawFlipper(ctx: CanvasRenderingContext2D, f: FlipperState): void {
   ctx.restore();
 }
 
-export function drawTable(ctx: CanvasRenderingContext2D, table: AuroraTable, now: number): void {
+export function drawTable(ctx, table, now) {
   const t = now;
   ctx.clearRect(0, 0, TABLE.width, TABLE.height);
   drawSky(ctx, t);
@@ -139,7 +142,9 @@ export function drawTable(ctx: CanvasRenderingContext2D, table: AuroraTable, now
     ctx.strokeStyle = sling
       ? `rgba(255, ${Math.round(180 + 60 * seg.flash)}, 120, ${0.55 + 0.45 * seg.flash})`
       : "rgba(125, 211, 252, 0.35)";
-    ctx.shadowColor = sling ? "rgba(251, 191, 36, 0.8)" : "rgba(56, 189, 248, 0.5)";
+    ctx.shadowColor = sling
+      ? "rgba(251, 191, 36, 0.8)"
+      : "rgba(56, 189, 248, 0.5)";
     ctx.shadowBlur = (sling ? 14 : 7) + 16 * seg.flash;
     ctx.lineWidth = sling ? 6 : 4;
     ctx.beginPath();
@@ -232,7 +237,14 @@ export function drawTable(ctx: CanvasRenderingContext2D, table: AuroraTable, now
   ctx.save();
   ctx.shadowColor = "rgba(186, 230, 253, 0.95)";
   ctx.shadowBlur = 18 * pulse;
-  const ballFill = ctx.createRadialGradient(bx - 3, by - 3.5, 1, bx, by, PHYSICS.ballRadius);
+  const ballFill = ctx.createRadialGradient(
+    bx - 3,
+    by - 3.5,
+    1,
+    bx,
+    by,
+    PHYSICS.ballRadius,
+  );
   ballFill.addColorStop(0, "#ffffff");
   ballFill.addColorStop(0.55, "#bae6fd");
   ballFill.addColorStop(1, "#38bdf8");
@@ -254,6 +266,6 @@ export function drawTable(ctx: CanvasRenderingContext2D, table: AuroraTable, now
   ctx.restore();
 }
 
-export function tableAspect(): string {
+export function tableAspect() {
   return `${TABLE.width} / ${TABLE.height}`;
 }
